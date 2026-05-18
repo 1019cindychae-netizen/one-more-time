@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游戏消费调查</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f1a;
+  --surface: #151826;
+  --surface2: #1c2035;
+  --border: #2a2f4a;
+  --accent: #7c6af7;
+  --accent2: #f76a8a;
+  --accent3: #6af7c8;
+  --text: #e8eaf6;
+  --muted: #7b82a8;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans SC','Noto Sans JP','Noto Sans KR','Noto Sans',sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+.header {
+  background: linear-gradient(135deg,#1a1040,#0d1628);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 24px 24px;
+  text-align: center;
+}
+.header-icon { font-size: 44px; display: block; margin-bottom: 10px; }
+.header h1 {
+  font-size: clamp(16px,4vw,24px);
+  font-weight: 700;
+  background: linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+.header p { color: var(--muted); font-size: 13px; }
+.lang-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,15,26,0.95);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+.lang-btn {
+  padding: 7px 18px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+}
+.lang-btn:hover { border-color: var(--accent); color: var(--text); }
+.lang-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.prog-wrap { max-width: 700px; margin: 20px auto 0; padding: 0 20px; }
+.prog-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.prog-track { height: 5px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg,var(--accent),var(--accent2)); border-radius: 99px; transition: width 0.3s; width: 0; }
+.container { max-width: 700px; margin: 0 auto; padding: 10px 20px; }
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sec-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,var(--border),transparent); }
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+.q-card.done { border-color: rgba(106,247,200,0.3); }
+.q-num { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 6px; }
+.q-text { font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 12px; }
+.q-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; display: block; }
+.req-mark { color: var(--accent2); margin-left: 4px; }
+.opt-mark { color: var(--accent3); font-size: 12px; margin-left: 6px; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: 0.2s;
+  user-select: none;
+}
+.opt:hover { border-color: var(--accent); background: rgba(124,106,247,0.08); }
+.opt.sel { border-color: var(--accent); background: rgba(124,106,247,0.15); color: #c5bfff; }
+.dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: 0.2s;
+  font-size: 11px;
+  font-weight: 700;
+  color: transparent;
+}
+.opt.sel .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dot-sq { border-radius: 5px; }
+.scale-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.scale-side { font-size: 12px; color: var(--muted); max-width: 90px; }
+.scale-btns { display: flex; gap: 8px; flex: 1; justify-content: center; }
+.s-btn {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+}
+.s-btn:hover { border-color: var(--accent); color: var(--text); }
+.s-btn.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ta {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 85px;
+  outline: none;
+  transition: border-color 0.2s;
+  line-height: 1.5;
+}
+.ta:focus { border-color: var(--accent); }
+.ta::placeholder { color: var(--muted); }
+.submit-wrap { margin-top: 32px; text-align: center; }
+.sub-btn {
+  padding: 14px 48px;
+  border-radius: 99px;
+  border: none;
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+  box-shadow: 0 4px 20px rgba(124,106,247,0.4);
+}
+.sub-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,106,247,0.5); }
+.result-box {
+  display: none;
+  background: var(--surface);
+  border: 1.5px solid var(--accent3);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 24px;
+}
+.result-box.show { display: block; }
+.result-title { font-size: 15px; font-weight: 700; color: var(--accent3); margin-bottom: 12px; }
+.result-text {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+.copy-btn {
+  margin-top: 12px;
+  padding: 9px 26px;
+  border-radius: 99px;
+  border: 1.5px solid var(--accent3);
+  background: transparent;
+  color: var(--accent3);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.2s;
+}
+.copy-btn:hover { background: rgba(106,247,200,0.12); }
+.req-note { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-icon">🎮</span>
+  <h1 id="hTitle">游戏消费行为调查</h1>
+  <p id="hSub">四国年轻人游戏消费研究 · 完成约需 5~7 分钟</p>
+</div>
+
+<div class="lang-bar">
+  <button class="lang-btn active" id="btn-zh" onclick="setLang('zh')">🇨🇳 中文</button>
+  <button class="lang-btn" id="btn-ja" onclick="setLang('ja')">🇯🇵 日本語</button>
+  <button class="lang-btn" id="btn-ko" onclick="setLang('ko')">🇰🇷 한국어</button>
+  <button class="lang-btn" id="btn-vi" onclick="setLang('vi')">🇻🇳 Tiếng Việt</button>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-row">
+    <span id="progLabel">0 / 14 已完成</span>
+    <span id="progPct">0%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+</div>
+
+<div class="container" id="form"></div>
+
+<script>
+var lang = 'zh';
+var ans = {};
+
+var DATA = {
+zh: {
+  title: "游戏消费行为调查",
+  sub: "四国年轻人游戏消费研究 · 完成约需 5~7 分钟",
+  prog: function(a,b){ return a+" / "+b+" 已完成"; },
+  secs: ["基本信息","游戏消费习惯","消费能力","消费体验与痛点","开放问题（选填）"],
+  scaleL: "完全没影响", scaleH: "影响很大",
+  submit: "提交问卷", copyBtn: "📋 复制结果", copied: "✓ 已复制",
+  resultTitle: "✅ 提交成功！请复制以下内容发给我们",
+  valMsg: "请先完成所有必填题目",
+  req: "必填", opt: "选填",
+  qs: [
+    {n:"Q1",sec:0,t:"你来自哪个国家？",type:"radio",opts:["中国","日本","越南","韩国"]},
+    {n:"Q2",sec:0,t:"你的年龄？",type:"radio",opts:["16~19岁","20~24岁","25~29岁","30岁以上"]},
+    {n:"Q3",sec:0,t:"你的性别？",type:"radio",opts:["男","女","不愿透露"]},
+    {n:"Q4",sec:2,t:"你目前的身份是？",type:"radio",opts:["在校学生（无收入）","在校学生（有兼职/生活费充足）","全职工作","自由职业/创业","其他"]},
+    {n:"Q5",sec:2,t:"你每个月可以自由支配的金额大约是多少？",type:"radio",opts:["没有/几乎为零","1~3000元以内","3000~8000元","8000元以上"]},
+    {n:"Q6",sec:1,t:"你主要玩哪种类型的游戏？",type:"check",hint:"可多选",opts:["手机游戏","电脑游戏","Switch等掌机","主机游戏（PS/Xbox）","网页游戏"]},
+    {n:"Q7",sec:1,t:"你平均每月花多少钱在游戏消费上？",type:"radio",opts:["0元","1~500元","500~1500元","1500元以上"]},
+    {n:"Q8",sec:1,t:"你的游戏消费主要花在哪里？",type:"check",hint:"可多选",opts:["购买游戏本体","游戏内充值/皮肤","游戏设备","周边商品","游戏订阅服务"]},
+    {n:"Q9",sec:1,t:"你通常在什么情况下决定付费？",type:"check",hint:"可多选",opts:["限时活动/限定内容","朋友推荐","主播/博主种草","看到广告","自发想要"]},
+    {n:"Q10",sec:1,t:"你觉得自己属于哪种游戏消费者？",type:"radio",opts:["重度消费者（愿意大额付费，追求最佳体验）","选择性消费者（只为真正喜欢的内容付费）","轻度消费者（偶尔小额充值）","免费玩家（几乎不付费）"]},
+    {n:"Q11",sec:3,t:"付费后你最常有哪种感受？",type:"radio",opts:["很满足","还不错","一般","有些后悔","很后悔"]},
+    {n:"Q12",sec:3,t:"你在游戏消费中遇到过哪些不满意的地方？",type:"check",hint:"可多选",opts:["价格太贵","内容更新太慢","付费内容不值得","充值流程麻烦","担心账号安全","支付方式不方便"]},
+    {n:"Q13",sec:3,t:"是什么让你觉得这笔钱花得值？",type:"check",hint:"可多选",opts:["游戏质量高","朋友也在玩","获得稀有内容","节省了大量时间","支持喜欢的开发商"]},
+    {n:"Q14",sec:3,t:"你认为游戏公司的付费设计对你的消费行为影响大吗？",type:"scale"},
+    {n:"Q15",sec:4,t:"你觉得你所在国家的游戏消费文化有什么特点？",type:"text",opt:true,hint:"简短填写即可，可跳过"},
+    {n:"Q16",sec:4,t:"如果可以改善游戏消费体验，你最希望改变什么？",type:"text",opt:true,hint:"简短填写即可，可跳过"}
+  ]
+},
+ja: {
+  title: "ゲーム消費行動調査",
+  sub: "4カ国の若者のゲーム消費研究 · 所要時間：約5〜7分",
+  prog: function(a,b){ return a+" / "+b+" 完了"; },
+  secs: ["基本情報","ゲーム消費習慣","消費能力","消費体験と不満点","自由記述（任意）"],
+  scaleL: "全く影響なし", scaleH: "非常に影響あり",
+  submit: "アンケートを送信", copyBtn: "📋 コピーする", copied: "✓ コピー済み",
+  resultTitle: "✅ 送信完了！以下をコピーしてお送りください",
+  valMsg: "必須項目をすべて入力してください",
+  req: "必須", opt: "任意",
+  qs: [
+    {n:"Q1",sec:0,t:"あなたの国籍は？",type:"radio",opts:["中国","日本","ベトナム","韓国"]},
+    {n:"Q2",sec:0,t:"年齢は？",type:"radio",opts:["16〜19歳","20〜24歳","25〜29歳","30歳以上"]},
+    {n:"Q3",sec:0,t:"性別は？",type:"radio",opts:["男性","女性","回答しない"]},
+    {n:"Q4",sec:2,t:"現在の身分は？",type:"radio",opts:["学生（収入なし）","学生（アルバイトあり）","フルタイム就労","フリーランス/起業","その他"]},
+    {n:"Q5",sec:2,t:"毎月自由に使えるお金は？",type:"radio",opts:["ほぼなし","〜3万円","3万〜8万円","8万円以上"]},
+    {n:"Q6",sec:1,t:"主にどんなゲームをプレイしますか？",type:"check",hint:"複数選択可",opts:["スマホゲーム","PCゲーム","Switch等の携帯機","コンソールゲーム（PS/Xbox）","ブラウザゲーム"]},
+    {n:"Q7",sec:1,t:"月平均のゲーム出費は？",type:"radio",opts:["0円","1〜5千円","5千〜1万5千円","1万5千円以上"]},
+    {n:"Q8",sec:1,t:"ゲームへの支出の内訳は？",type:"check",hint:"複数選択可",opts:["ゲーム本体購入","ゲーム内課金/スキン","ゲーム機器","グッズ","サブスクリプション"]},
+    {n:"Q9",sec:1,t:"どんな状況で課金を決めますか？",type:"check",hint:"複数選択可",opts:["期間限定イベント/限定コンテンツ","友人のすすめ","配信者/YouTuberの紹介","広告を見て","自分から欲しいと思って"]},
+    {n:"Q10",sec:1,t:"自分はどんなゲーム消費者だと思いますか？",type:"radio",opts:["ヘビー課金者","選択的課金者","ライト課金者","無課金ユーザー"]},
+    {n:"Q11",sec:3,t:"課金後に最もよく感じることは？",type:"radio",opts:["とても満足","まあまあ","普通","少し後悔","とても後悔"]},
+    {n:"Q12",sec:3,t:"ゲーム消費で不満だったことは？",type:"check",hint:"複数選択可",opts:["価格が高い","コンテンツ更新が遅い","課金コンテンツが割に合わない","課金手続きが面倒","アカウントセキュリティへの不安","支払い方法が不便"]},
+    {n:"Q13",sec:3,t:"「お金を使って良かった」と感じる理由は？",type:"check",hint:"複数選択可",opts:["ゲームの品質が高い","友人も遊んでいる","レアコンテンツ入手","大量の時間節約","好きなデベロッパーを応援"]},
+    {n:"Q14",sec:3,t:"ゲーム会社の課金設計はあなたの消費行動に影響を与えますか？",type:"scale"},
+    {n:"Q15",sec:4,t:"あなたの国のゲーム消費文化の特徴は？",type:"text",opt:true,hint:"簡単にお書きください（任意）"},
+    {n:"Q16",sec:4,t:"ゲームの消費体験を改善するなら、最も変えたいことは？",type:"text",opt:true,hint:"簡単にお書きください（任意）"}
+  ]
+},
+ko: {
+  title: "게임 소비 행동 조사",
+  sub: "4개국 청년 게임 소비 연구 · 소요 시간: 약 5~7분",
+  prog: function(a,b){ return a+" / "+b+" 완료"; },
+  secs: ["기본 정보","게임 소비 습관","소비 능력","소비 경험 및 불만","주관식 (선택)"],
+  scaleL: "전혀 영향 없음", scaleH: "매우 큰 영향",
+  submit: "설문 제출", copyBtn: "📋 복사하기", copied: "✓ 복사됨",
+  resultTitle: "✅ 제출 완료! 아래 내용을 복사해서 보내주세요",
+  valMsg: "필수 문항을 모두 완료해 주세요",
+  req: "필수", opt: "선택",
+  qs: [
+    {n:"Q1",sec:0,t:"어느 나라 출신인가요?",type:"radio",opts:["중국","일본","베트남","한국"]},
+    {n:"Q2",sec:0,t:"나이는?",type:"radio",opts:["16~19세","20~24세","25~29세","30세 이상"]},
+    {n:"Q3",sec:0,t:"성별은?",type:"radio",opts:["남성","여성","응답 거부"]},
+    {n:"Q4",sec:2,t:"현재 신분은?",type:"radio",opts:["재학생 (수입 없음)","재학생 (아르바이트/생활비 충분)","정규직 근무","프리랜서/창업","기타"]},
+    {n:"Q5",sec:2,t:"매달 자유롭게 쓸 수 있는 금액은?",type:"radio",opts:["없음/거의 없음","1~30만원","30만~80만원","80만원 이상"]},
+    {n:"Q6",sec:1,t:"주로 어떤 종류의 게임을 하나요?",type:"check",hint:"복수 선택 가능",opts:["모바일 게임","PC 게임","Switch 등 휴대용 기기","콘솔 게임 (PS/Xbox)","웹 게임"]},
+    {n:"Q7",sec:1,t:"게임에 월평균 얼마나 지출하나요?",type:"radio",opts:["0원","1~5만원","5만~15만원","15만원 이상"]},
+    {n:"Q8",sec:1,t:"게임 지출은 주로 어디에 쓰나요?",type:"check",hint:"복수 선택 가능",opts:["게임 본체 구매","게임 내 충전/스킨","게임 기기","굿즈","구독 서비스"]},
+    {n:"Q9",sec:1,t:"어떤 상황에서 결제를 결정하나요?",type:"check",hint:"복수 선택 가능",opts:["기간 한정 이벤트/한정 콘텐츠","친구 추천","스트리머/유튜버 추천","광고를 보고","스스로 원해서"]},
+    {n:"Q10",sec:1,t:"자신은 어떤 유형의 게임 소비자인가요?",type:"radio",opts:["헤비 과금러","선택적 과금러","라이트 과금러","무과금 유저"]},
+    {n:"Q11",sec:3,t:"결제 후 가장 자주 느끼는 감정은?",type:"radio",opts:["매우 만족","꽤 만족","보통","약간 후회","많이 후회"]},
+    {n:"Q12",sec:3,t:"게임 소비에서 불만족스러웠던 점은?",type:"check",hint:"복수 선택 가능",opts:["가격이 너무 비쌈","콘텐츠 업데이트 느림","유료 콘텐츠 가성비 낮음","충전 절차 복잡","계정 보안 우려","결제 방법 불편"]},
+    {n:"Q13",sec:3,t:"\"돈을 잘 썼다\"고 느끼는 이유는?",type:"check",hint:"복수 선택 가능",opts:["게임 퀄리티가 높음","친구도 같이 함","희귀 콘텐츠 획득","시간 절약","좋아하는 개발사 응원"]},
+    {n:"Q14",sec:3,t:"게임사의 유료화 설계가 소비 행동에 영향을 미치나요?",type:"scale"},
+    {n:"Q15",sec:4,t:"당신 나라의 게임 소비 문화에는 어떤 특징이 있나요?",type:"text",opt:true,hint:"간단하게 작성해 주세요 (선택)"},
+    {n:"Q16",sec:4,t:"게임 소비 경험을 개선한다면 가장 바꾸고 싶은 것은?",type:"text",opt:true,hint:"간단하게 작성해 주세요 (선택)"}
+  ]
+},
+vi: {
+  title: "Khảo Sát Hành Vi Tiêu Dùng Game",
+  sub: "Nghiên cứu tiêu dùng game của giới trẻ 4 quốc gia · Khoảng 5~7 phút",
+  prog: function(a,b){ return "Đã hoàn thành "+a+" / "+b; },
+  secs: ["Thông tin cơ bản","Thói quen tiêu dùng game","Khả năng chi tiêu","Trải nghiệm & điểm chưa hài lòng","Câu hỏi mở (không bắt buộc)"],
+  scaleL: "Không ảnh hưởng", scaleH: "Ảnh hưởng rất lớn",
+  submit: "Gửi khảo sát", copyBtn: "📋 Sao chép kết quả", copied: "✓ Đã sao chép",
+  resultTitle: "✅ Gửi thành công! Vui lòng sao chép và gửi nội dung bên dưới",
+  valMsg: "Vui lòng hoàn thành tất cả câu hỏi bắt buộc",
+  req: "Bắt buộc", opt: "Tùy chọn",
+  qs: [
+    {n:"Q1",sec:0,t:"Bạn đến từ quốc gia nào?",type:"radio",opts:["Trung Quốc","Nhật Bản","Việt Nam","Hàn Quốc"]},
+    {n:"Q2",sec:0,t:"Độ tuổi của bạn?",type:"radio",opts:["16~19 tuổi","20~24 tuổi","25~29 tuổi","30 tuổi trở lên"]},
+    {n:"Q3",sec:0,t:"Giới tính của bạn?",type:"radio",opts:["Nam","Nữ","Không muốn tiết lộ"]},
+    {n:"Q4",sec:2,t:"Hiện tại bạn là?",type:"radio",opts:["Sinh viên (không thu nhập)","Sinh viên (có việc làm thêm)","Nhân viên toàn thời gian","Freelancer/Khởi nghiệp","Khác"]},
+    {n:"Q5",sec:2,t:"Mỗi tháng bạn có thể chi tiêu tự do khoảng bao nhiêu?",type:"radio",opts:["Không có/Gần như không","Dưới 3 triệu đồng","3~8 triệu đồng","Trên 8 triệu đồng"]},
+    {n:"Q6",sec:1,t:"Bạn chủ yếu chơi loại game nào?",type:"check",hint:"Có thể chọn nhiều",opts:["Game mobile","Game PC","Máy cầm tay (Switch,...)","Game console (PS/Xbox)","Game trình duyệt"]},
+    {n:"Q7",sec:1,t:"Bạn chi khoảng bao nhiêu cho game mỗi tháng?",type:"radio",opts:["0 đồng","Dưới 500 nghìn","500 nghìn~1,5 triệu","Trên 1,5 triệu"]},
+    {n:"Q8",sec:1,t:"Chi tiêu game của bạn chủ yếu dành cho?",type:"check",hint:"Có thể chọn nhiều",opts:["Mua game gốc","Nạp tiền/skin","Thiết bị chơi game","Hàng lưu niệm","Dịch vụ đăng ký"]},
+    {n:"Q9",sec:1,t:"Bạn thường quyết định trả tiền trong trường hợp nào?",type:"check",hint:"Có thể chọn nhiều",opts:["Sự kiện giới hạn","Bạn bè giới thiệu","Streamer/Youtuber giới thiệu","Xem quảng cáo","Tự mình muốn mua"]},
+    {n:"Q10",sec:1,t:"Bạn thuộc nhóm người tiêu dùng game nào?",type:"radio",opts:["Người chi tiêu nặng","Người chi tiêu có chọn lọc","Người chi tiêu nhẹ","Người không nạp tiền"]},
+    {n:"Q11",sec:3,t:"Cảm giác thường gặp nhất sau khi trả tiền?",type:"radio",opts:["Rất hài lòng","Khá hài lòng","Bình thường","Hơi hối tiếc","Rất hối tiếc"]},
+    {n:"Q12",sec:3,t:"Bạn từng gặp điều gì chưa hài lòng trong tiêu dùng game?",type:"check",hint:"Có thể chọn nhiều",opts:["Giá quá đắt","Nội dung cập nhật chậm","Nội dung trả phí không xứng","Quy trình nạp tiền phức tạp","Lo ngại bảo mật","Thanh toán bất tiện"]},
+    {n:"Q13",sec:3,t:"Điều gì khiến bạn thấy số tiền này xứng đáng?",type:"check",hint:"Có thể chọn nhiều",opts:["Chất lượng game cao","Bạn bè cũng đang chơi","Nhận được nội dung hiếm","Tiết kiệm thời gian","Ủng hộ nhà phát triển yêu thích"]},
+    {n:"Q14",sec:3,t:"Thiết kế thanh toán của game có ảnh hưởng đến hành vi tiêu dùng của bạn không?",type:"scale"},
+    {n:"Q15",sec:4,t:"Văn hóa tiêu dùng game ở nước bạn có đặc điểm gì?",type:"text",opt:true,hint:"Viết ngắn gọn (không bắt buộc)"},
+    {n:"Q16",sec:4,t:"Nếu có thể cải thiện trải nghiệm tiêu dùng game, bạn muốn thay đổi điều gì nhất?",type:"text",opt:true,hint:"Viết ngắn gọn (không bắt buộc)"}
+  ]
+}
+};
+
+var secLetters = ['A','B','C','D','E'];
+
+function escQ(s){ return s.replace(/'/g,"\\'"); }
+
+function render(){
+  var L = DATA[lang];
+  document.getElementById('hTitle').textContent = L.title;
+  document.getElementById('hSub').textContent = L.sub;
+  ['zh','ja','ko','vi'].forEach(function(l){
+    document.getElementById('btn-'+l).className = 'lang-btn' + (l===lang?' active':'');
+  });
+
+  var html = '';
+  var lastSec = -1;
+
+  L.qs.forEach(function(q, i){
+    if(q.sec !== lastSec){
+      html += '<div class="sec-label">Part '+secLetters[q.sec]+' — '+L.secs[q.sec]+'</div>';
+      lastSec = q.sec;
+    }
+
+    var isDone = ans[i] !== undefined && ans[i] !== null && (Array.isArray(ans[i]) ? ans[i].length>0 : ans[i]!=='');
+    html += '<div class="q-card'+(isDone?' done':'') +'" id="card'+i+'">';
+    html += '<div class="q-num">'+q.n+'</div>';
+    html += '<div class="q-text">'+q.t;
+    if(q.opt) html += '<span class="opt-mark">('+L.opt+')</span>';
+    else html += '<span class="req-mark">*</span>';
+    html += '</div>';
+    if(q.hint) html += '<span class="q-hint">'+q.hint+'</span>';
+
+    if(q.type==='radio'){
+      html += '<div class="options">';
+      q.opts.forEach(function(o){
+        var sel = ans[i]===o;
+        html += '<div class="opt'+(sel?' sel':'')+'" onclick="pickRadio('+i+',\''+escQ(o)+'\',this)">';
+        html += '<span class="dot">'+(sel?'●':'')+'</span><span>'+o+'</span></div>';
+      });
+      html += '</div>';
+    } else if(q.type==='check'){
+      var cur = ans[i]||[];
+      html += '<div class="options">';
+      q.opts.forEach(function(o){
+        var sel = cur.indexOf(o)>=0;
+        html += '<div class="opt'+(sel?' sel':'')+' chk" onclick="pickCheck('+i+',\''+escQ(o)+'\',this)">';
+        html += '<span class="dot dot-sq">'+(sel?'✓':'')+'</span><span>'+o+'</span></div>';
+      });
+      html += '</div>';
+    } else if(q.type==='scale'){
+      html += '<div class="scale-row">';
+      html += '<span class="scale-side">'+L.scaleL+'</span>';
+      html += '<div class="scale-btns">';
+      for(var s=1;s<=5;s++){
+        html += '<button class="s-btn'+(ans[i]===s?' sel':'')+'" onclick="pickScale('+i+','+s+',this)">'+s+'</button>';
+      }
+      html += '</div>';
+      html += '<span class="scale-side">'+L.scaleH+'</span>';
+      html += '</div>';
+    } else if(q.type==='text'){
+      html += '<textarea class="ta" placeholder="'+(q.hint||'')+'" oninput="saveText('+i+',this.value)">'+(ans[i]||'')+'</textarea>';
+    }
+
+    html += '</div>';
+  });
+
+  html += '<div class="submit-wrap">';
+  html += '<p class="req-note">* '+L.req+'</p>';
+  html += '<button class="sub-btn" onclick="doSubmit()">'+L.submit+'</button>';
+  html += '<div class="result-box" id="resultBox">';
+  html += '<div class="result-title" id="resultTitle"></div>';
+  html += '<div class="result-text" id="resultText"></div>';
+  html += '<button class="copy-btn" id="copyBtn" onclick="doCopy()">'+L.copyBtn+'</button>';
+  html += '</div></div>';
+
+  document.getElementById('form').innerHTML = html;
+  updateProg();
+}
+
+function pickRadio(i, val, el){
+  ans[i] = val;
+  el.closest('.options').querySelectorAll('.opt').forEach(function(o){
+    o.classList.remove('sel');
+    o.querySelector('.dot').textContent='';
+  });
+  el.classList.add('sel');
+  el.querySelector('.dot').textContent='●';
+  document.getElementById('card'+i).classList.add('done');
+  updateProg();
+}
+
+function pickCheck(i, val, el){
+  if(!ans[i]) ans[i]=[];
+  var idx = ans[i].indexOf(val);
+  if(idx>=0){
+    ans[i].splice(idx,1);
+    el.classList.remove('sel');
+    el.querySelector('.dot').textContent='';
+  } else {
+    ans[i].push(val);
+    el.classList.add('sel');
+    el.querySelector('.dot').textContent='✓';
+  }
+  document.getElementById('card'+i).classList.toggle('done', ans[i].length>0);
+  updateProg();
+}
+
+function pickScale(i, val, el){
+  ans[i] = val;
+  el.closest('.scale-btns').querySelectorAll('.s-btn').forEach(function(b){ b.classList.remove('sel'); });
+  el.classList.add('sel');
+  document.getElementById('card'+i).classList.add('done');
+  updateProg();
+}
+
+function saveText(i, val){
+  ans[i] = val;
+  document.getElementById('card'+i).classList.toggle('done', val.trim().length>0);
+  updateProg();
+}
+
+function updateProg(){
+  var L = DATA[lang];
+  var req = L.qs.map(function(q,i){ return q; }).filter(function(q){ return !q.opt; });
+  var reqIdx = [];
+  L.qs.forEach(function(q,i){ if(!q.opt) reqIdx.push(i); });
+  var done = reqIdx.filter(function(i){
+    var a=ans[i];
+    if(a===undefined||a===null) return false;
+    if(Array.isArray(a)) return a.length>0;
+    return a!=='';
+  });
+  var pct = Math.round(done.length/reqIdx.length*100);
+  document.getElementById('progLabel').textContent = L.prog(done.length, reqIdx.length);
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('progFill').style.width = pct+'%';
+}
+
+function doSubmit(){
+  var L = DATA[lang];
+  var reqIdx = [];
+  L.qs.forEach(function(q,i){ if(!q.opt) reqIdx.push(i); });
+  var missing = reqIdx.filter(function(i){
+    var a=ans[i];
+    if(a===undefined||a===null) return true;
+    if(Array.isArray(a)) return a.length===0;
+    return a==='';
+  });
+  if(missing.length>0){
+    alert(L.valMsg);
+    var c = document.getElementById('card'+missing[0]);
+    c.scrollIntoView({behavior:'smooth',block:'center'});
+    c.style.borderColor='var(--accent2)';
+    setTimeout(function(){ c.style.borderColor=''; },2000);
+    return;
+  }
+
+  var text = '=== 游戏消费调查结果 / Survey Result ===\n';
+  text += 'Language: '+lang.toUpperCase()+'\n';
+  text += 'Time: '+new Date().toLocaleString()+'\n\n';
+  L.qs.forEach(function(q,i){
+    var a=ans[i];
+    if(!a||(Array.isArray(a)&&a.length===0)||(typeof a==='string'&&a.trim()==='')) return;
+    text += q.n+'. '+q.t+'\n';
+    text += '→ '+(Array.isArray(a)?a.join(' / '):a)+'\n\n';
+  });
+
+  document.getElementById('resultTitle').textContent = L.resultTitle;
+  document.getElementById('resultText').textContent = text;
+  var rb = document.getElementById('resultBox');
+  rb.className = 'result-box show';
+  rb.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function doCopy(){
+  var L = DATA[lang];
+  var text = document.getElementById('resultText').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){
+      var b = document.getElementById('copyBtn');
+      b.textContent = L.copied;
+      setTimeout(function(){ b.textContent = L.copyBtn; }, 2500);
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    var b = document.getElementById('copyBtn');
+    b.textContent = L.copied;
+    setTimeout(function(){ b.textContent = L.copyBtn; }, 2500);
+  }
+}
+
+function setLang(l){
+  lang = l;
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.onload = function(){ render(); };
+</script>
+</body>
+</html>
